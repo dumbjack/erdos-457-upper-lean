@@ -1,0 +1,79 @@
+version: v0.4
+project:
+  name: Upper Bound in Erdős Problem 457 via Prime Number Theorem
+  description: Lean 4 formalization of the asymptotic upper bound q(n, log n) <= (1 + o(1)) (log n)^2
+    in Erdős Problem 457 (`Erdos457.erdos_457.variants.upper`), including a self-contained
+    proof of the Prime Number Theorem via Newman's Analytic Tauberian Theorem.
+  authors:
+  - 洪浩淼 (Hong Haomiao)
+  license: Apache-2.0
+  responsible_maintainers:
+  - 洪浩淼 (Hong Haomiao)
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11A41
+  - 11M06
+sources:
+- title: Some unconventional problems in number theory
+  authors:
+  - Paul Erdős
+  location: Acta Mathematica Academiae Scientiarum Hungaricae 33, 71–80 (1979)
+  type: paper
+  relationship: formalizes
+  note: Establishes the upper bound q(n, k) <= (1 + o(1)) k log n (p. 78, (10)), giving q(n, log n) <= (1 + o(1)) (log n)^2 via the prime number theorem.
+- title: Newman's short proof of the prime number theorem
+  authors:
+  - Don Zagier
+  location: American Mathematical Monthly 104(8), 705–708 (1997)
+  type: paper
+  relationship: cites
+  note: Analytic Tauberian proof of the Prime Number Theorem formalized in Solution/ZetaLaplace.lean, Solution/NewmanTauberian.lean, and Solution/PNT.lean.
+- title: google-deepmind/formal-conjectures (FormalConjectures/ErdosProblems/457.lean)
+  location: https://github.com/google-deepmind/formal-conjectures/blob/384a0d0e79b08027ae992a3feda8fa75c794806a/FormalConjectures/ErdosProblems/457.lean
+  type: other
+  relationship: adapts
+  note: 'Source of target statement(s): Erdos457.erdos_457.variants.upper.'
+related_formalizations:
+- id: https://github.com/google-deepmind/formal-conjectures/blob/384a0d0e79b08027ae992a3feda8fa75c794806a/FormalConjectures/ErdosProblems/457.lean
+  relationship: adapts
+  note: Adapted Erdos457.erdos_457.variants.upper from upstream commit 384a0d0e79b08027ae992a3feda8fa75c794806a.
+status:
+  scope: Lean 4 formalization by Gemini Neon of Erdos457.erdos_457.variants.upper
+    from google-deepmind/formal-conjectures (0 sorry in Solution.lean and Solution/;
+    Challenge.lean intentionally retains the sorry placeholder for comparator statement verification).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+build:
+  lean_toolchain: leanprover/lean4:v4.36.0
+  mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+  command: lake build Challenge Solution
+automation:
+  methods:
+  - method: agent
+    models:
+    - Gemini Neon
+    framework: Lean 4 proof development
+    tool_setup: Lean 4, Mathlib and Lake
+  notes: Hong Haomiao directed the project, established the research selection criteria,
+    coordinated the AI-assisted workflow, and maintains the repository. Gemini Neon
+    generated and refined the Lean formalization and assisted with verification under
+    human direction.
+review:
+  status: agent-reviewed
+  notes: Mechanically checked via Lake build, standalone lean -o re-compilation, axiom
+    checks, and two-way upstream/pp.all alignment checks. No independent human review
+    of the mathematical proof is claimed.
+alignment:
+  namespace: Erdos457
+  statements:
+  - name: erdos_457.variants.upper
+    status: exact
+    note: Exact match verified against FormalConjectures/ErdosProblems/457.lean
+      at commit 384a0d0e79b08027ae992a3feda8fa75c794806a.
