@@ -19,9 +19,9 @@ public import Mathlib
 
 @[expose] public section
 
-lemma Nat.exists_prime_not_dvd {n : ℕ} (hn : n ≠ 0) : ∃ p, p.Prime ∧ ¬p ∣ n := by
+lemma Nat.exists_prime_not_dvd {n : ℕ} (hn : n ≠ 0) : ∃ p, p.Prime ∧ ¬p ∣ n :=
   let ⟨p, hnp, hp⟩ := (n + 1).exists_infinite_primes
-  exact ⟨p, hp, Nat.not_dvd_of_pos_of_lt (by omega) (by omega)⟩
+  ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hn) (Nat.lt_of_succ_le hnp)⟩
 
 namespace Erdos457
 
