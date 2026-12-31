@@ -19,17 +19,16 @@ public import Mathlib
 
 @[expose] public section
 
-lemma Nat.exists_prime_not_dvd {n : ℕ} (hn : n ≠ 0) : ∃ p, p.Prime ∧ ¬p ∣ n :=
-  let ⟨p, hnp, hp⟩ := (n + 1).exists_infinite_primes
-  ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hn) (Nat.lt_of_succ_le hnp)⟩
-
 namespace Erdos457
 
 /-- Let $q(n, k)$ denote the least prime which does not divide
 $\prod_{1 \le i \le k}(n + i)$. -/
 noncomputable abbrev q (n : ℕ) (k : ℝ) : ℕ :=
-    Nat.find (Nat.exists_prime_not_dvd (n := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i))
-      (Finset.prod_ne_zero_iff.2 fun a ha => by aesop))
+    Nat.find (show ∃ p, p.Prime ∧ ¬p ∣ ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i) from
+      let m := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i)
+      let hm : m ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => by aesop
+      let ⟨p, hnp, hp⟩ := (m + 1).exists_infinite_primes
+      ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hm) (Nat.lt_of_succ_le hnp)⟩)
 
 /--
 The upper bound

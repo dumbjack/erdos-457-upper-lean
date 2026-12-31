@@ -28,10 +28,6 @@ where $q(n, k)$ is the least prime not dividing $\prod_{1 \le i \le k} (n + i)$.
 
 @[expose] public section
 
-lemma Nat.exists_prime_not_dvd {n : ℕ} (hn : n ≠ 0) : ∃ p, p.Prime ∧ ¬p ∣ n :=
-  let ⟨p, hnp, hp⟩ := (n + 1).exists_infinite_primes
-  ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hn) (Nat.lt_of_succ_le hnp)⟩
-
 namespace Erdos457
 
 open Filter Topology
@@ -39,21 +35,27 @@ open Filter Topology
 /-- Let $q(n, k)$ denote the least prime which does not divide
 $\prod_{1 \le i \le k}(n + i)$. -/
 noncomputable abbrev q (n : ℕ) (k : ℝ) : ℕ :=
-    Nat.find (Nat.exists_prime_not_dvd (n := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i))
-      (Finset.prod_ne_zero_iff.2 fun a ha => by aesop))
+    Nat.find (show ∃ p, p.Prime ∧ ¬p ∣ ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i) from
+      let m := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i)
+      let hm : m ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => by aesop
+      let ⟨p, hnp, hp⟩ := (m + 1).exists_infinite_primes
+      ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hm) (Nat.lt_of_succ_le hnp)⟩)
 
 private lemma primorial_pred_q_dvd (n : ℕ) (k : ℝ) :
     primorial (q n k - 1) ∣ ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i) := by
-  have hspec := Nat.find_spec (Nat.exists_prime_not_dvd (n := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i))
-    (Finset.prod_ne_zero_iff.2 fun a ha => by aesop))
+  have hexists : ∃ p, p.Prime ∧ ¬p ∣ ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i) :=
+    let m := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i)
+    let hm : m ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => by aesop
+    let ⟨p, hnp, hp⟩ := (m + 1).exists_infinite_primes
+    ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hm) (Nat.lt_of_succ_le hnp)⟩
+  have hspec := Nat.find_spec hexists
   have hq_pos : 0 < q n k := hspec.1.pos
   rw [primorial, show q n k - 1 + 1 = q n k by omega]
   have hdiv : ∀ p ∈ Finset.filter Nat.Prime (Finset.range (q n k)),
       p ∣ ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i) := by
     intro p hp
     rw [Finset.mem_filter, Finset.mem_range] at hp
-    have hnot := Nat.find_min (Nat.exists_prime_not_dvd (n := ∏ i ∈ Finset.Icc 1 ⌊k⌋₊, (n + i))
-      (Finset.prod_ne_zero_iff.2 fun a ha => by aesop)) hp.1
+    have hnot := Nat.find_min hexists hp.1
     push Not at hnot
     exact hnot hp.2
   have hprod_dvd : ∀ s : Finset ℕ, (∀ p ∈ s, p.Prime) →
@@ -149,9 +151,12 @@ theorem erdos_457.variants.upper : ∃ error : ℕ → ℝ,
     have hq_le : (q n (Real.log n) : ℝ) ≤ (1 + ε') * Real.log (n : ℝ) ^ 2 := by
       by_cases hsmall : ((q n (Real.log n) - 1 : ℕ) : ℝ) < max X₀ 1
       · have hq1 : (q n (Real.log n) : ℝ) ≤ max X₀ 1 + 1 := by
-          have hspec := Nat.find_spec (Nat.exists_prime_not_dvd
-            (n := ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i))
-            (Finset.prod_ne_zero_iff.2 fun a ha => by aesop))
+          have hexists : ∃ p, p.Prime ∧ ¬p ∣ ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i) :=
+            let m := ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i)
+            let hm : m ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => by aesop
+            let ⟨p, hnp, hp⟩ := (m + 1).exists_infinite_primes
+            ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hm) (Nat.lt_of_succ_le hnp)⟩
+          have hspec := Nat.find_spec hexists
           have hqp : 1 ≤ q n (Real.log n) := hspec.1.one_le
           have hcast : ((q n (Real.log n) - 1 : ℕ) : ℝ) = (q n (Real.log n) : ℝ) - 1 := by
             simpa using (Nat.cast_sub hqp : ((q n (Real.log n) - 1 : ℕ) : ℝ) = _)
@@ -192,9 +197,12 @@ theorem erdos_457.variants.upper : ∃ error : ℕ → ℝ,
               (1 + δ) * Real.log (n : ℝ) ^ 2 := by linarith
           rw [div_mul_eq_mul_div, le_div_iff₀ (by linarith : (0 : ℝ) < 1 - δ)]
           linarith
-        have hspec := Nat.find_spec (Nat.exists_prime_not_dvd
-          (n := ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i))
-          (Finset.prod_ne_zero_iff.2 fun a ha => by aesop))
+        have hexists : ∃ p, p.Prime ∧ ¬p ∣ ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i) :=
+          let m := ∏ i ∈ Finset.Icc 1 ⌊Real.log n⌋₊, (n + i)
+          let hm : m ≠ 0 := Finset.prod_ne_zero_iff.2 fun a ha => by aesop
+          let ⟨p, hnp, hp⟩ := (m + 1).exists_infinite_primes
+          ⟨p, hp, Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hm) (Nat.lt_of_succ_le hnp)⟩
+        have hspec := Nat.find_spec hexists
         have hcast : ((q n (Real.log n) - 1 : ℕ) : ℝ) = (q n (Real.log n) : ℝ) - 1 := by
           simpa using (Nat.cast_sub hspec.1.one_le : ((q n (Real.log n) - 1 : ℕ) : ℝ) = _)
         have hratio : (1 + δ) / (1 - δ) ≤ 1 + ε' / 2 := by
